@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/product.dart';
 import '../providers/cart_provider.dart';
-import '../providers/favorites_provider.dart';
+import '../providers/favorite_provider.dart';
 
 class ProductCard extends StatelessWidget {
   const ProductCard({super.key, required this.product, required this.onTap});
@@ -28,7 +28,7 @@ class ProductCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   Image.network(
-                    product.imageUrl,
+                    product.thumbnail,
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) {
                       return Container(
@@ -56,10 +56,10 @@ class ProductCard extends StatelessWidget {
                   Positioned(
                     top: 8,
                     left: 8,
-                    child: Consumer<FavoritesProvider>(
-                      builder: (context, favoritesProvider, child) {
-                        final isFavorite = favoritesProvider.isFavorite(
-                          product,
+                    child: Consumer<FavoriteProvider>(
+                      builder: (context, favoriteProvider, child) {
+                        final isFavorite = favoriteProvider.isFavorite(
+                          product.id,
                         );
 
                         return CircleAvatar(
@@ -71,7 +71,7 @@ class ProductCard extends StatelessWidget {
                                 : 'إضافة للمفضلة',
                             padding: EdgeInsets.zero,
                             onPressed: () {
-                              favoritesProvider.toggleFavorite(product);
+                              favoriteProvider.toggleFavorite(product);
                             },
                             icon: Icon(
                               isFavorite
@@ -96,7 +96,7 @@ class ProductCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    product.name,
+                    product.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleMedium?.copyWith(
@@ -108,7 +108,7 @@ class ProductCard extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          '${product.price.toStringAsFixed(0)} ريال',
+                          '${product.price.toStringAsFixed(0)} \$',
                           style: theme.textTheme.bodyLarge?.copyWith(
                             color: theme.colorScheme.primary,
                             fontWeight: FontWeight.w700,

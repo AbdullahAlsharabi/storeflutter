@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'providers/cart_provider.dart';
-import 'providers/favorites_provider.dart';
+import 'providers/favorite_provider.dart';
+import 'providers/product_provider.dart';
 import 'screens/home_screen.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const FurnitureStoreApp());
 }
 
@@ -16,8 +18,13 @@ class FurnitureStoreApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        ChangeNotifierProvider(
+          create: (context) => ProductProvider()..loadProducts(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => FavoriteProvider()..loadFavorites(),
+        ),
         ChangeNotifierProvider(create: (context) => CartProvider()),
-        ChangeNotifierProvider(create: (context) => FavoritesProvider()),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

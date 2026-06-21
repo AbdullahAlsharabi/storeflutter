@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/product.dart';
 import '../providers/cart_provider.dart';
-import '../providers/favorites_provider.dart';
+import '../providers/favorite_provider.dart';
 import '../widgets/cart_badge.dart';
 import 'cart_screen.dart';
 
@@ -30,7 +30,7 @@ class ProductDetailsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(product.name),
+        title: Text(product.title),
         actions: [CartBadge(onPressed: () => _openCart(context))],
       ),
       body: ListView(
@@ -39,7 +39,7 @@ class ProductDetailsScreen extends StatelessWidget {
           AspectRatio(
             aspectRatio: 16 / 11,
             child: Image.network(
-              product.imageUrl,
+              product.thumbnail,
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
                 return Container(
@@ -77,22 +77,44 @@ class ProductDetailsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  product.name,
+                  product.title,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  '${product.price.toStringAsFixed(0)} ريال',
+                  '${product.price.toStringAsFixed(0)} \$',
                   style: theme.textTheme.titleLarge?.copyWith(
                     color: theme.colorScheme.primary,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    if (product.brand != null)
+                      Chip(
+                        avatar: const Icon(Icons.storefront, size: 18),
+                        label: Text('العلامة: ${product.brand}'),
+                      ),
+                    if (product.rating != null)
+                      Chip(
+                        avatar: const Icon(Icons.star, size: 18),
+                        label: Text('التقييم: ${product.rating!.toStringAsFixed(1)}'),
+                      ),
+                    if (product.stock != null)
+                      Chip(
+                        avatar: const Icon(Icons.inventory_2_outlined, size: 18),
+                        label: Text('المخزون: ${product.stock}'),
+                      ),
+                  ],
+                ),
                 const SizedBox(height: 18),
                 Text(
-                  product.description,
+                  product.description ?? 'لا يوجد وصف متاح لهذا المنتج.',
                   style: theme.textTheme.bodyLarge?.copyWith(height: 1.6),
                 ),
                 const SizedBox(height: 28),
@@ -110,15 +132,18 @@ class ProductDetailsScreen extends StatelessWidget {
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: Consumer<FavoritesProvider>(
-                        builder: (context, favoritesProvider, child) {
-                          final isFavorite = favoritesProvider.isFavorite(
-                            product,
+                      child: Consumer<FavoriteProvider>(
+                        builder: (context, favoriteProvider, child) {
+                          final isFavorite = favoriteProvider.isFavorite(
+                            product.id,
                           );
 
                           return OutlinedButton.icon(
-                            onPressed: () {
-                              favoritesProvider.toggleFavorite(product);
+                            onPressed: () async {
+                              await favoriteProvider.toggleFavorite(product);
+                              if (!context.mounted) {
+                                return;
+                              }
                               _showMessage(
                                 context,
                                 isFavorite

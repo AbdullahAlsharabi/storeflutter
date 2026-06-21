@@ -16,7 +16,7 @@ class CartItem {
 }
 
 class CartProvider extends ChangeNotifier {
-  final Map<String, CartItem> _items = {};
+  final Map<int, CartItem> _items = {};
 
   List<CartItem> get items => List.unmodifiable(_items.values);
 

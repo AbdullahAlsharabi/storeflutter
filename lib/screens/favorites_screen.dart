@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/product.dart';
-import '../providers/favorites_provider.dart';
+import '../providers/favorite_provider.dart';
 import '../widgets/cart_badge.dart';
 import 'cart_screen.dart';
 import 'product_details_screen.dart';
@@ -33,9 +33,9 @@ class FavoritesScreen extends StatelessWidget {
         title: const Text('المفضلة'),
         actions: [CartBadge(onPressed: () => _openCart(context))],
       ),
-      body: Consumer<FavoritesProvider>(
-        builder: (context, favoritesProvider, child) {
-          if (favoritesProvider.isEmpty) {
+      body: Consumer<FavoriteProvider>(
+        builder: (context, favoriteProvider, child) {
+          if (favoriteProvider.isEmpty) {
             return const Center(
               child: Text(
                 'لا توجد منتجات في المفضلة',
@@ -46,10 +46,10 @@ class FavoritesScreen extends StatelessWidget {
 
           return ListView.separated(
             padding: const EdgeInsets.all(16),
-            itemCount: favoritesProvider.favorites.length,
+            itemCount: favoriteProvider.favorites.length,
             separatorBuilder: (context, index) => const SizedBox(height: 12),
             itemBuilder: (context, index) {
-              final product = favoritesProvider.favorites[index];
+              final product = favoriteProvider.favorites[index];
 
               return Card(
                 clipBehavior: Clip.antiAlias,
@@ -62,7 +62,7 @@ class FavoritesScreen extends StatelessWidget {
                         ClipRRect(
                           borderRadius: BorderRadius.circular(8),
                           child: Image.network(
-                            product.imageUrl,
+                            product.thumbnail,
                             width: 86,
                             height: 86,
                             fit: BoxFit.cover,
@@ -86,7 +86,7 @@ class FavoritesScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                product.name,
+                                product.title,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.titleMedium?.copyWith(
@@ -95,7 +95,7 @@ class FavoritesScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                '${product.price.toStringAsFixed(0)} ريال',
+                                '${product.price.toStringAsFixed(0)} \$',
                                 style: theme.textTheme.bodyLarge?.copyWith(
                                   color: theme.colorScheme.primary,
                                   fontWeight: FontWeight.w700,
@@ -107,7 +107,7 @@ class FavoritesScreen extends StatelessWidget {
                         IconButton(
                           tooltip: 'إزالة من المفضلة',
                           onPressed: () {
-                            favoritesProvider.removeFromFavorites(product);
+                            favoriteProvider.removeFavorite(product.id);
                           },
                           icon: const Icon(Icons.favorite, color: Colors.red),
                         ),

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:omarflutter/main.dart';
@@ -7,11 +8,9 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const FurnitureStoreApp());
+    await tester.pump();
 
     expect(find.text('متجر المفروشات'), findsOneWidget);
-    expect(find.text('دار المفروشات'), findsOneWidget);
-    expect(find.text('الفئات'), findsOneWidget);
-    expect(find.text('غرف نوم'), findsAtLeastNWidgets(1));
-    expect(find.text('سرير خشبي فاخر'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 }

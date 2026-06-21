@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../data/app_data.dart';
 import '../models/category.dart';
 import '../models/product.dart';
+import '../providers/product_provider.dart';
+import '../utils/category_helper.dart';
 import '../widgets/cart_badge.dart';
 import '../widgets/category_card.dart';
 import '../widgets/product_card.dart';
@@ -65,82 +67,148 @@ class HomeScreen extends StatelessWidget {
           CartBadge(onPressed: () => _openCart(context)),
         ],
       ),
-      body: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: _HomeHeader(theme: theme),
-            ),
-          ),
-          SliverToBoxAdapter(
-            child: _SectionHeader(
-              title: 'الفئات',
-              actionText: 'عرض الكل',
-              onActionPressed: () => _openCategories(context),
-            ),
-          ),
-          SliverToBoxAdapter(
-            child: SizedBox(
-              height: 150,
-              child: ListView.separated(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                scrollDirection: Axis.horizontal,
-                itemBuilder: (context, index) {
-                  final category = AppData.categories[index];
+      body: Consumer<ProductProvider>(
+        builder: (context, productProvider, child) {
+          if (productProvider.isLoading && productProvider.products.isEmpty) {
+            return const Center(child: CircularProgressIndicator());
+          }
 
-                  return SizedBox(
-                    width: 145,
-                    child: CategoryCard(
-                      category: category,
-                      onTap: () => _openCategory(context, category),
+          if (productProvider.products.isEmpty) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.cloud_off_outlined,
+                      size: 56,
+                      color: theme.colorScheme.primary,
                     ),
-                  );
-                },
-                separatorBuilder: (context, index) => const SizedBox(width: 12),
-                itemCount: AppData.categories.length,
-              ),
-            ),
-          ),
-          for (final category in AppData.categories) ...[
-            SliverToBoxAdapter(
-              child: _SectionHeader(
-                title: category.name,
-                actionText: 'المزيد',
-                onActionPressed: () => _openCategory(context, category),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: SizedBox(
-                height: 290,
-                child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  scrollDirection: Axis.horizontal,
-                  itemBuilder: (context, index) {
-                    final products = AppData.products
-                        .where((product) => product.categoryId == category.id)
-                        .toList(growable: false);
-                    final product = products[index];
-
-                    return SizedBox(
-                      width: 210,
-                      child: ProductCard(
-                        product: product,
-                        onTap: () => _openProduct(context, product),
+                    const SizedBox(height: 16),
+                    Text(
+                      productProvider.errorMessage ??
+                          'لا توجد منتجات متاحة حاليًا',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
                       ),
-                    );
-                  },
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(width: 12),
-                  itemCount: AppData.products
-                      .where((product) => product.categoryId == category.id)
-                      .length,
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: productProvider.loadProducts,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('إعادة المحاولة'),
+                    ),
+                  ],
                 ),
               ),
-            ),
-            const SliverToBoxAdapter(child: SizedBox(height: 8)),
-          ],
-        ],
+            );
+          }
+
+          final categories = productProvider.categories
+              .map(CategoryHelper.fromApiCategory)
+              .toList(growable: false);
+
+          return CustomScrollView(
+            slivers: [
+              if (productProvider.isOffline)
+                SliverToBoxAdapter(
+                  child: MaterialBanner(
+                    backgroundColor: Colors.orange.shade50,
+                    content: Text(
+                      productProvider.errorMessage ??
+                          'أنت الآن في وضع Offline ويتم عرض آخر بيانات محفوظة',
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    leading: Icon(
+                      Icons.wifi_off,
+                      color: Colors.orange.shade800,
+                    ),
+                    actions: const [SizedBox.shrink()],
+                  ),
+                ),
+              if (productProvider.isLoading)
+                const SliverToBoxAdapter(
+                  child: LinearProgressIndicator(minHeight: 3),
+                ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                  child: _HomeHeader(theme: theme),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: _SectionHeader(
+                  title: 'الفئات',
+                  actionText: 'عرض الكل',
+                  onActionPressed: () => _openCategories(context),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: 150,
+                  child: ListView.separated(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    scrollDirection: Axis.horizontal,
+                    itemBuilder: (context, index) {
+                      final category = categories[index];
+
+                      return SizedBox(
+                        width: 145,
+                        child: CategoryCard(
+                          category: category,
+                          onTap: () => _openCategory(context, category),
+                        ),
+                      );
+                    },
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(width: 12),
+                    itemCount: categories.length,
+                  ),
+                ),
+              ),
+              for (final category in categories) ...[
+                SliverToBoxAdapter(
+                  child: _SectionHeader(
+                    title: category.name,
+                    actionText: 'المزيد',
+                    onActionPressed: () => _openCategory(context, category),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: 290,
+                    child: ListView.separated(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      scrollDirection: Axis.horizontal,
+                      itemBuilder: (context, index) {
+                        final products = productProvider.productsByCategory(
+                          category.id,
+                        );
+                        final product = products[index];
+
+                        return SizedBox(
+                          width: 210,
+                          child: ProductCard(
+                            product: product,
+                            onTap: () => _openProduct(context, product),
+                          ),
+                        );
+                      },
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(width: 12),
+                      itemCount: productProvider
+                          .productsByCategory(category.id)
+                          .length,
+                    ),
+                  ),
+                ),
+                const SliverToBoxAdapter(child: SizedBox(height: 8)),
+              ],
+            ],
+          );
+        },
       ),
     );
   }

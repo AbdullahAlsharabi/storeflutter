@@ -44,7 +44,7 @@ class CartScreen extends StatelessWidget {
                             ClipRRect(
                               borderRadius: BorderRadius.circular(8),
                               child: Image.network(
-                                product.imageUrl,
+                                product.thumbnail,
                                 width: 86,
                                 height: 86,
                                 fit: BoxFit.cover,
@@ -68,8 +68,8 @@ class CartScreen extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    product.name,
+                              Text(
+                                product.title,
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     style: theme.textTheme.titleMedium
@@ -77,7 +77,7 @@ class CartScreen extends StatelessWidget {
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
-                                    '${product.price.toStringAsFixed(0)} ريال',
+                                    '${product.price.toStringAsFixed(0)} \$',
                                     style: theme.textTheme.bodyMedium?.copyWith(
                                       color: theme.colorScheme.primary,
                                       fontWeight: FontWeight.w700,
